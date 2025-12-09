@@ -1,0 +1,68 @@
+@model ComptesApp.ViewModels.CompteDetailsViewModel
+@{
+    ViewData["Title"] = "Détail Compte";
+}
+
+<h2>Détail Compte</h2>
+
+<form method="get" asp-controller="Compte" asp-action="Details">
+    <label>Saisir numéro de compte :</label>
+    <input type="text" name="numeroCompte" value="@Model.NumeroCompte" />
+    <button type="submit">OK</button>
+</form>
+
+@if (Model.Compte == null)
+{
+    <p>Aucune information affichée. Saisir le numéro de compte puis OK.</p>
+}
+else
+{
+    <h3>Informations du compte</h3>
+    <table>
+        <tr><td>Numero :</td><td>@Model.Compte.NumeroCompte</td></tr>
+        <tr><td>Nom :</td><td>@Model.Compte.Nom</td></tr>
+        <tr><td>Solde :</td><td>@Model.Compte.Solde.ToString("N2") FCFA</td></tr>
+    </table>
+
+    <h4>Statistiques</h4>
+    <p>Total dépôts : @Model.TotalDepots.ToString("N2") FCFA</p>
+    <p>Total retraits : @Model.TotalRetraits.ToString("N2") FCFA</p>
+
+    <h4>Historique des transactions</h4>
+
+    <form method="get" asp-controller="Compte" asp-action="Details">
+        <input type="hidden" name="numeroCompte" value="@Model.NumeroCompte" />
+        <input type="hidden" name="page" value="1" />
+        <label>Filtrer :</label>
+        <select name="filter" onchange="this.form.submit()">
+            <option value="All" @(Model.Filter=="All" ? "selected":"")>Tous</option>
+            <option value="Depot" @(Model.Filter=="Depot" ? "selected":"")>Depot</option>
+            <option value="Retrait" @(Model.Filter=="Retrait" ? "selected":"")>Retrait</option>
+        </select>
+    </form>
+
+    <table border="1" cellpadding="6" cellspacing="0">
+        <tr><th>Id</th><th>Type</th><th>Montant</th><th>Date</th></tr>
+        @foreach (var t in Model.Transactions)
+        {
+            <tr>
+                <td>@t.Id</td>
+                <td>@t.Type</td>
+                <td>@t.Montant.ToString("N2")</td>
+                <td>@t.Date.ToString("yyyy-MM-dd")</td>
+            </tr>
+        }
+    </table>
+
+    <div>
+        @if (Model.Page > 1)
+        {
+            <a asp-controller="Compte" asp-action="Details" asp-route-numeroCompte="@Model.NumeroCompte" asp-route-page="@(Model.Page-1)" asp-route-filter="@Model.Filter">Précédent</a>
+        }
+        <span> Page @Model.Page / @Model.TotalPages </span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-controller="Compte" asp-action="Details" asp-route-numeroCompte="@Model.NumeroCompte" asp-route-page="@(Model.Page+1)" asp-route-filter="@Model.Filter">Suivant</a>
+        }
+    </div>
+}
